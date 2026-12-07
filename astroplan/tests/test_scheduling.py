@@ -245,6 +245,25 @@ def test_priority_scheduler():
         if i < len(targets_18) - 1:
             # Same score for all timeslots, should be filled from the start without gaps
             assert block.end_time.isclose(schedule.observing_blocks[i+1].start_time)
+            
+def test_priority_scheduler_none_constraints():
+    start = Time('2016-02-06 03:00:00')
+    schedule = Schedule(start, start + 30*u.minute)
+
+    scheduler = PriorityScheduler(
+        constraints=None,
+        observer=apo,
+        transitioner=Transitioner(),
+        time_resolution=2*u.minute,
+    )
+
+    assert scheduler.constraints is None
+
+    blocks = [ObservingBlock(polaris, 2*u.minute, 0)]
+    scheduler(blocks, schedule)
+
+    # The original None value should be preserved.
+    assert scheduler.constraints is None
 
 
 @pytest.mark.parametrize(('duration', 'expected'), [
